@@ -1,0 +1,159 @@
+openapi: 3.1.0
+info:
+  title: Organisations API
+  description: API for managing hierarchical organisations, subsidiaries, and departments.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api
+    description: Local development
+
+paths:
+  /organisations:
+    get:
+      summary: List organisations
+      tags: [Organisations]
+      responses:
+        '200':
+          description: A list of organisations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organisation'
+    post:
+      summary: Create organisation
+      tags: [Organisations]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganisationCreate'
+      responses:
+        '201':
+          description: Organisation created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+
+  /organisations/{id}:
+    get:
+      summary: Get organisation by ID
+      tags: [Organisations]
+      parameters:
+        - $ref: '#/components/parameters/organisationId'
+      responses:
+        '200':
+          description: Organisation details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+    put:
+      summary: Update organisation
+      tags: [Organisations]
+      parameters:
+        - $ref: '#/components/parameters/organisationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrganisationUpdate'
+      responses:
+        '200':
+          description: Organisation updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organisation'
+    delete:
+      summary: Delete organisation
+      tags: [Organisations]
+      parameters:
+        - $ref: '#/components/parameters/organisationId'
+      responses:
+        '204':
+          description: Organisation deleted
+
+  /organisations/{id}/ancestors:
+    get:
+      summary: Get ancestors of an organisation
+      tags: [Organisations]
+      parameters:
+        - $ref: '#/components/parameters/organisationId'
+      responses:
+        '200':
+          description: A list of ancestor organisations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organisation'
+
+  /organisations/{id}/descendants:
+    get:
+      summary: Get descendants of an organisation
+      tags: [Organisations]
+      parameters:
+        - $ref: '#/components/parameters/organisationId'
+      responses:
+        '200':
+          description: A list of descendant organisations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Organisation'
+
+components:
+  parameters:
+    organisationId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+      description: Organisation ID
+
+  schemas:
+    Organisation:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    OrganisationCreate:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
+
+    OrganisationUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        parent_id:
+          type: integer
+          nullable: true
